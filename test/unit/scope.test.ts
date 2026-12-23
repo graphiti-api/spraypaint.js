@@ -359,6 +359,26 @@ describe("Scope", () => {
       })
     })
 
+    describe("when filter values contain percent or reserved characters", () => {
+      it("encodes a literal percent sign", () => {
+        expect(scope.where({ name: "100% off" }).toQueryParams()).to.eq(
+          "filter[name]=100%25%20off"
+        )
+      })
+
+      it("encodes reserved characters and keeps existing %XX escapes", () => {
+        expect(scope.where({ name: "a%20b&c" }).toQueryParams()).to.eq(
+          "filter[name]=a%20b%26c"
+        )
+      })
+
+      it("does not double-encode a value that is already encoded", () => {
+        expect(
+          scope.where({ name: encodeURIComponent("this&that") }).toQueryParams()
+        ).to.eq("filter[name]=this%26that")
+      })
+    })
+
     describe("when arbitrary query params added", () => {
       it("adds to the param string", () => {
         scope = scope.extraParams({ foo: "bar", bar: "baz" })
